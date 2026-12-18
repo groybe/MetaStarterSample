@@ -31,11 +31,11 @@ jobs:
           
           # The mse-agent binary is typically at the root of the extracted package.
           # Make it executable and verify it exists.
-          sudo chmod +x /opt/mse-cli/meta-spatial-editor-cli-linux-dist/mse-agent
-          ls -l /opt/mse-cli/meta-spatial-editor-cli-linux-dist/mse-agent
+          sudo chmod +x /opt/mse-cli/meta-spatial-editor-cli-linux-dist/MetaSpatialEditorCLI
+          ls -l /opt/mse-cli/meta-spatial-editor-cli-linux-dist/MetaSpatialEditorCLI
           
           # Export the path for subsequent steps.
-          echo "MSE_CLI_PATH=/opt/mse-cli/meta-spatial-editor-cli-linux-dist/mse-agent" >> $GITHUB_ENV
+          echo "MSE_CLI_PATH=/opt/mse-cli/meta-spatial-editor-cli-linux-dist/MetaSpatialEditorCLI" >> $GITHUB_ENV
 
       - name: Point Gradle to the CLI path
         run: |
