@@ -1,20 +1,56 @@
 name: Build Quest APK
+
 on:
   push:
   workflow_dispatch:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04  # Pinning to 22.04 avoids potential issues with 24.04
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
+
       - uses: gradle/actions/setup-gradle@v4
-      - run: chmod +x gradlew
-      - run: ./gradlew assembleDebug
+
+      - name: Install Meta Spatial Editor CLI (Linux headless)
+        run: |
+          # Download the CLI package. The -L flag follows redirects.
+          curl -L -o mse-cli.zip "https://securecdn.oculus.com/binaries/download/?id=35019763717667915"
+          
+          # Extract the package. The structure inside the zip may vary;
+          # we unzip everything into /opt/mse-cli.
+          sudo unzip -o mse-cli.zip -d /opt/mse-cli
+          tar -xf /opt/mse-cli/mse-cli -C /opt/mse-cli
+          
+          
+          # The mse-agent binary is typically at the root of the extracted package.
+          # Make it executable and verify it exists.
+          sudo chmod +x /opt/mse-cli/meta-spatial-editor-cli-linux-dist/mse-agent
+          ls -l /opt/mse-cli/meta-spatial-editor-cli-linux-dist/mse-agent
+          
+          # Export the path for subsequent steps.
+          echo "MSE_CLI_PATH=/opt/mse-cli/meta-spatial-editor-cli-linux-dist/mse-agent" >> $GITHUB_ENV
+
+      - name: Point Gradle to the CLI path
+        run: |
+          # The build.gradle.kts has the cliPath commented out.
+          # We uncomment it and set the path to our installed CLI.
+          sed -i 's|// cliPath.set(.*)|cliPath.set(System.getenv("MSE_CLI_PATH"))|' app/build.gradle.kts
+          
+          # Verify the change (optional, for debugging).
+          grep -n "cliPath" app/build.gradle.kts
+
+      - name: Build the APK
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
       - uses: actions/upload-artifact@v4
         with:
           name: quest-apk
