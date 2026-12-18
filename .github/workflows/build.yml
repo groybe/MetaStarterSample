@@ -22,11 +22,11 @@ jobs:
         run: |
           # Download the CLI package. The -L flag follows redirects.
           sudo mkdir /opt/mse-cli
-          curl -L -o mse-cli.zip "https://securecdn.oculus.com/binaries/download/?id=35019763717667915"
+          curl -L -o /opt/mse-cli/mse-cli.zip "https://securecdn.oculus.com/binaries/download/?id=35019763717667915"
           
           # Extract the package. The structure inside the zip may vary;
           # we unzip everything into /opt/mse-cli.
-          sudo unzip -o /opt/mse-cli.zip -d /opt/mse-cli
+          sudo unzip -o /opt/mse-cli/mse-cli.zip -d /opt/mse-cli
           sudo tar -xf /opt/mse-cli/mse-cli -C /opt/mse-cli
           
           
